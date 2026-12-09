@@ -83,6 +83,18 @@ export default {
       if(!object)return new Response("Generated image not found.",{status:404});
       return new Response(object.body,{headers:{"content-type":"image/png","cache-control":"public, max-age=31536000, immutable","x-content-type-options":"nosniff"}});
     }
+    if(path==="/sitemap.xml" && (request.method==="GET"||request.method==="HEAD")) {
+      // Until individual product URLs exist, expose only the real, indexable homepage.
+      const xml='<?xml version="1.0" encoding="UTF-8"?>'
+        +'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        +'<url><loc>https://smartpick-india.sourabhholikar.workers.dev/</loc></url>'
+        +'</urlset>';
+      return new Response(request.method==="HEAD"?null:xml,{headers:{
+        "content-type":"application/xml; charset=utf-8",
+        "cache-control":"public, max-age=3600",
+        "x-content-type-options":"nosniff"
+      }});
+    }
     if(path.startsWith("/api/")) {
       if(path==="/api/health" && request.method==="GET") {
         try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ok:true,service:"smartpick-api",database:"connected",adminConfigured:Boolean(env.ADMIN_PASSWORD&&env.SESSION_SECRET)}); }
