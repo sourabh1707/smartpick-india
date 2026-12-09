@@ -234,7 +234,7 @@
           "B0DCNZGW36":"/guides/xiaomi-power-bank-4i/"
         };
         const productUrl=String(market&&market.product_url||"");
-        const asinMatch=productUrl.match(/\\/dp\\/([A-Z0-9]{10})/i);
+        const asinMatch=productUrl.match(/\/dp\/([A-Z0-9]{10})/i);
         const guideUrl=asinMatch?guideByAsin[asinMatch[1].toUpperCase()]:null;
         const actions=document.createElement("div");
         actions.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end";
