@@ -48,7 +48,7 @@ function validate(body) {
   if (!title) return {error:"Product title is required."};
   if (!Number.isInteger(category_id) || category_id<1) return {error:"Choose a valid category."};
   const image_url=text(body.image_url,1000);
-  if (!httpsUrl(image_url)) return {error:"Image URL must use HTTPS."};
+  if (!httpsUrl(image_url) && !/^\/media\/generated\/\d+\.png$/.test(image_url)) return {error:"Image URL must use HTTPS or be a saved SmartPick-generated image."};
   const links=[], seen=new Set();
   for (const item of (Array.isArray(body.marketplaces)?body.marketplaces:[]).slice(0,5)) {
     const code=text(item.marketplace_code,2).toUpperCase();
