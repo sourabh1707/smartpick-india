@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://smartpick-india.sourabhholikar.workers.dev/sitemap.xml
