@@ -61,9 +61,17 @@
     .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
     .product{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s}
     .product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-    .product-visual{height:150px;display:grid;place-items:center;font-size:57px;background:linear-gradient(135deg,#eaf4f8,#f2f5fb)}
-    .product:nth-child(3n+2) .product-visual{background:linear-gradient(135deg,#eef7f0,#f7f7ef)}
-    .product:nth-child(3n) .product-visual{background:linear-gradient(135deg,#f2edfa,#f8f2f5)}
+    .product-visual{height:170px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#eaf4f8,#f2f5fb)}
+    .product-visual::before,.product-visual::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+    .product-visual::before{width:190px;height:190px;right:-52px;top:-100px;background:rgba(255,255,255,.55)}
+    .product-visual::after{width:115px;height:115px;left:-42px;bottom:-70px;background:rgba(37,99,235,.08)}
+    .product-visual.illustration-tech{background:linear-gradient(135deg,#dceefa,#edf5ff)}
+    .product-visual.illustration-home{background:linear-gradient(135deg,#e2f4e9,#f5f8e9)}
+    .product-visual.illustration-auto{background:linear-gradient(135deg,#e5edf7,#e8f1f4)}
+    .product-visual.illustration-everyday{background:linear-gradient(135deg,#f1eafa,#fff0f2)}
+    .visual-symbol{position:relative;z-index:1;width:92px;height:92px;border-radius:28px;display:grid;place-items:center;background:rgba(255,255,255,.78);box-shadow:0 15px 35px rgba(25,45,75,.12);font-size:48px;transform:rotate(-5deg)}
+    .visual-caption{position:absolute;z-index:1;bottom:11px;left:0;right:0;text-align:center;color:#617188;font-size:10px;font-weight:750;letter-spacing:.35px;text-transform:uppercase}
+    .product-visual img{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;padding:12px;background:#fff}
     .product-body{padding:18px}
     .product-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
     .pill{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#177b73;background:#e8f7f4;border-radius:999px;padding:5px 8px}
@@ -194,6 +202,20 @@
     const toast = document.getElementById("toast");
     function showToast(message){toast.textContent=message;toast.style.display="block";window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.style.display="none",2600);}
     function safeHttps(value){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+    function visualCategory(category){
+      const value=String(category||"").toLowerCase();
+      if(value.includes("technology")||value.includes("tech"))return "tech";
+      if(value.includes("home")||value.includes("kitchen"))return "home";
+      if(value.includes("auto")||value.includes("car"))return "auto";
+      return "everyday";
+    }
+    function addCategoryIllustration(container,category){
+      const symbols={tech:"💻",home:"🏠",auto:"🚗",everyday:"✨"};
+      const label={tech:"Technology",home:"Home & kitchen",auto:"Automotive",everyday:"Everyday finds"}[visualCategory(category)];
+      const symbol=document.createElement("span");symbol.className="visual-symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=symbols[visualCategory(category)];
+      const caption=document.createElement("span");caption.className="visual-caption";caption.textContent=label+" · illustrative artwork";
+      container.append(symbol,caption);
+    }
     function render(){
       let list=products.filter(item=>(activeCategory==="All"||item.category===activeCategory)&&(String(item.title||"")+" "+String(item.category||"")+" "+String(item.short_description||"")+" "+(Array.isArray(item.tags)?item.tags.join(" "):"")).toLowerCase().includes(query));
       if(document.getElementById("sortSelect").value==="az")list.sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
@@ -203,7 +225,14 @@
         const card=document.createElement("article");card.className="product";
         const visual=document.createElement("div");visual.className="product-visual";
         const imageUrl=safeHttps(item.image_url);
-        if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=String(item.title||"Product image");img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:contain;padding:12px";img.onerror=()=>{visual.textContent="✦";};visual.append(img);}else{visual.textContent="✦";}
+        if(imageUrl){
+          const img=document.createElement("img");img.src=imageUrl;img.alt=String(item.title||"Product image");img.loading="lazy";
+          img.onerror=()=>{visual.replaceChildren();visual.classList.add("illustration-"+visualCategory(item.category));addCategoryIllustration(visual,item.category);};
+          visual.append(img);
+        }else{
+          visual.classList.add("illustration-"+visualCategory(item.category));
+          addCategoryIllustration(visual,item.category);
+        }
         const body=document.createElement("div");body.className="product-body";
         const meta=document.createElement("div");meta.className="product-meta";
         const pill=document.createElement("span");pill.className="pill";pill.textContent=item.category||"Product";
