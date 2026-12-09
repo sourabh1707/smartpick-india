@@ -1,94 +1,268 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Discover useful products, compare smart choices and find great value with SmartPick India.">
-  <meta name="theme-color" content="#111827">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="SmartPick India helps you research useful technology, home, kitchen and automotive products before you buy.">
+  <meta property="og:title" content="SmartPick India — Discover. Compare. Buy Smarter.">
+  <meta property="og:description" content="Practical product research and smarter buying guides for India and international shoppers.">
   <title>SmartPick India | Discover. Compare. Buy Smarter.</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f8fafc;
-      color: #172033;
-    }
-    header {
-      background: #111827;
-      color: white;
-      padding: 22px 7%;
-    }
-    .logo { font-size: 25px; font-weight: 800; }
-    .hero {
-      background: #111827;
-      color: white;
-      padding: 75px 7%;
-      text-align: center;
-    }
-    .hero h1 { font-size: clamp(32px, 5vw, 55px); }
-    .hero p { color: #cbd5e1; font-size: 18px; }
-    main { max-width: 1100px; margin: auto; padding: 45px 20px; }
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-      gap: 18px;
-    }
-    .category {
-      background: white;
-      padding: 25px;
-      border-radius: 14px;
-      box-shadow: 0 3px 15px #0000000c;
-    }
-    .category h3 { margin-top: 0; }
-    .category p { color: #64748b; line-height: 1.6; }
-    footer {
-      text-align: center;
-      background: #111827;
-      color: #cbd5e1;
-      padding: 30px 15px;
-      font-size: 13px;
-    }
+    :root{--ink:#172033;--muted:#65738a;--navy:#101827;--blue:#2563eb;--cyan:#dff4f2;--paper:#f5f7fb;--line:#e5eaf1;--white:#fff;--radius:20px;--shadow:0 14px 40px rgba(19,35,59,.08)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+    .topbar{background:#0b1220;color:#cbd5e1;font-size:12px;text-align:center;padding:8px 14px}
+    header{background:var(--navy);color:white;position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(255,255,255,.09)}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{font-size:23px;font-weight:850;letter-spacing:-.8px;white-space:nowrap}
+    .brand span{color:#64d6c8}
+    .navlinks{display:flex;gap:25px;align-items:center;color:#d6deea;font-size:14px}
+    .navlinks a:hover{color:#7ee0d2}
+    .navtools{display:flex;align-items:center;gap:10px}
+    .market{background:#1c293b;color:white;border:1px solid #3b4a60;border-radius:10px;padding:9px 11px}
+    .hero{background:radial-gradient(circle at 82% 18%,rgba(49,130,156,.35),transparent 32%),linear-gradient(125deg,#101827 0%,#142a40 62%,#174d58 100%);color:white;padding:76px 0 70px;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:45px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(126,224,210,.35);background:rgba(126,224,210,.09);color:#9aeee2;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:750;letter-spacing:.4px;text-transform:uppercase}
+    h1{font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-2.8px;margin:20px 0}
+    .hero p{max-width:620px;color:#c8d5e3;font-size:18px;margin:0 0 27px}
+    .searchbar{display:flex;gap:9px;background:white;border-radius:14px;padding:7px;max-width:610px;box-shadow:0 15px 35px rgba(0,0,0,.2)}
+    .searchbar input{min-width:0;flex:1;border:0;outline:0;padding:12px;color:var(--ink);background:transparent}
+    .primary{border:0;background:#1d73e8;color:white;padding:12px 19px;border-radius:10px;font-weight:750}
+    .primary:hover{background:#155fc7}
+    .hero-note{font-size:12px!important;color:#aebdce!important;margin-top:14px!important}
+    .hero-art{min-height:260px;display:grid;place-items:center;position:relative}
+    .orbit{width:250px;height:250px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,.015) 68%)}
+    .orbit-inner{width:170px;height:170px;border-radius:38px;background:linear-gradient(145deg,#e7fbf7,#a5ded6);display:grid;place-items:center;font-size:78px;box-shadow:0 25px 60px rgba(0,0,0,.25);transform:rotate(-8deg)}
+    .float-tag{position:absolute;background:white;color:#1a2a3d;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;font-weight:750}
+    .tag-one{top:26px;right:2px}.tag-two{bottom:20px;left:0}
+    .section{padding:64px 0}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:25px}
+    .kicker{color:#168b83;text-transform:uppercase;letter-spacing:1.2px;font-size:11px;font-weight:850}
+    h2{font-size:clamp(26px,3vw,36px);letter-spacing:-1px;margin:5px 0}
+    .sub{color:var(--muted);margin:0;max-width:650px}
+    .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .category{background:white;border:1px solid var(--line);border-radius:18px;padding:21px;text-align:left;transition:.2s;box-shadow:0 4px 16px rgba(19,35,59,.025)}
+    .category:hover,.category.active{transform:translateY(-3px);border-color:#80cfc6;box-shadow:var(--shadow)}
+    .category.active{background:#f0fbf9}
+    .cat-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#eaf6f5;font-size:25px;margin-bottom:14px}
+    .category strong{display:block;font-size:16px}
+    .category small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:24px 0 18px;flex-wrap:wrap}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{border:1px solid var(--line);background:white;color:#526176;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:650}
+    .chip.active,.chip:hover{background:#12243a;color:white;border-color:#12243a}
+    .sort{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;color:#435168}
+    .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .product{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s}
+    .product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .product-visual{height:150px;display:grid;place-items:center;font-size:57px;background:linear-gradient(135deg,#eaf4f8,#f2f5fb)}
+    .product:nth-child(3n+2) .product-visual{background:linear-gradient(135deg,#eef7f0,#f7f7ef)}
+    .product:nth-child(3n) .product-visual{background:linear-gradient(135deg,#f2edfa,#f8f2f5)}
+    .product-body{padding:18px}
+    .product-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+    .pill{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#177b73;background:#e8f7f4;border-radius:999px;padding:5px 8px}
+    .region{font-size:11px;color:#8792a3}
+    .product h3{font-size:17px;margin:0 0 7px}
+    .product p{font-size:13px;color:var(--muted);margin:0 0 15px;min-height:40px}
+    .product-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #edf0f4;padding-top:13px}
+    .product-foot span{font-size:11px;color:#788599}
+    .text-button{border:0;background:transparent;color:#1767ca;font-size:12px;font-weight:800;padding:5px}
+    .empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:16px;padding:35px;text-align:center;color:var(--muted)}
+    .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .guide{background:#12243a;color:white;border-radius:18px;padding:23px;min-height:175px;display:flex;flex-direction:column;justify-content:space-between}
+    .guide:nth-child(2){background:#17615f}.guide:nth-child(3){background:#35466b}
+    .guide small{color:#b9d5dc;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+    .guide h3{font-size:20px;line-height:1.25;margin:16px 0}
+    .guide a{font-size:13px;color:#a7eee2;font-weight:750}
+    .notice{background:#eaf3fb;border:1px solid #d7e7f5;border-radius:16px;padding:19px 21px;color:#3e536c;font-size:13px}
+    .notice strong{color:#183b60}
+    .footer{background:#0e1725;color:#c5d0df;padding:44px 0 25px}
+    .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:35px}
+    .footer h3{color:white;margin:0 0 10px}.footer p,.footer a{font-size:13px;color:#aab7c8}.footer a{display:block;margin:7px 0}
+    .copyright{border-top:1px solid #273447;margin-top:30px;padding-top:18px;color:#8291a5;font-size:12px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#12243a;color:white;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:30;font-size:13px}
+    @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-art{display:none}.category-grid{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:13px}}
+    @media(max-width:600px){.wrap{width:min(100% - 28px,1160px)}.nav{min-height:66px;flex-wrap:wrap;padding:10px 0}.brand{font-size:20px}.navlinks{order:3;width:100%;justify-content:space-between;font-size:12px;padding-bottom:4px}.navtools{margin-left:auto}.market{font-size:12px;padding:7px}.hero{padding:54px 0}.hero p{font-size:16px}h1{letter-spacing:-1.7px}.searchbar{padding:5px}.searchbar input{padding:10px 8px;font-size:13px}.searchbar .primary{padding:10px 12px;font-size:13px}.section{padding:46px 0}.section-head{display:block}.category-grid{gap:10px}.category{padding:15px}.cat-icon{width:40px;height:40px;font-size:21px}.product-grid{grid-template-columns:1fr 1fr;gap:10px}.product-visual{height:105px;font-size:42px}.product-body{padding:12px}.product h3{font-size:14px}.product p{font-size:12px;min-height:56px}.product-foot{align-items:flex-start;flex-direction:column;gap:6px}.guide-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr;gap:20px}}
   </style>
 </head>
 <body>
+  <div class="topbar">Independent product research for smarter shopping · India and international marketplaces</div>
   <header>
-    <div class="logo">SmartPick India.</div>
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="SmartPick India home">SmartPick <span>India.</span></a>
+      <nav class="navlinks" aria-label="Main navigation">
+        <a href="#categories">Categories</a><a href="#discover">Discover</a><a href="#guides">Buying guides</a><a href="#about">About</a>
+      </nav>
+      <div class="navtools">
+        <label for="market" style="font-size:11px;color:#aebdd0">Market</label>
+        <select class="market" id="market" aria-label="Choose marketplace">
+          <option value="IN">India</option><option value="US">United States</option><option value="UK">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option>
+        </select>
+      </div>
+    </div>
   </header>
 
   <section class="hero">
-    <h1>Discover. Compare. Buy Smarter.</h1>
-    <p>Useful products. Honest recommendations. Smarter shopping.</p>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">✦ Smarter choices start here</span>
+        <h1>Discover products<br>worth knowing.</h1>
+        <p>Practical product research, clear comparisons and useful buying guides to help you make a more confident choice.</p>
+        <form class="searchbar" id="searchForm">
+          <input id="searchInput" type="search" placeholder="Search gadgets, home essentials, car accessories..." aria-label="Search product categories">
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <p class="hero-note" id="marketNote">Exploring products for Amazon India shoppers. Marketplace availability varies.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit"><div class="orbit-inner">✦</div></div>
+        <div class="float-tag tag-one">✓ Research-led picks</div>
+        <div class="float-tag tag-two">⌕ Compare before you buy</div>
+      </div>
+    </div>
   </section>
 
   <main>
-    <h2>Explore Our Categories</h2>
-    <p>Discover products that make everyday life easier.</p>
+    <section class="section" id="categories">
+      <div class="section-head">
+        <div><div class="kicker">Browse by interest</div><h2>Explore categories</h2><p class="sub">Start with the kind of product you're looking for.</p></div>
+      </div>
+      <div class="category-grid" id="categoryGrid">
+        <button class="category" data-category="Technology"><span class="cat-icon">⌘</span><strong>Technology</strong><small>Gadgets, computer accessories and useful electronics.</small></button>
+        <button class="category" data-category="Home & Kitchen"><span class="cat-icon">⌂</span><strong>Home & Kitchen</strong><small>Everyday essentials and practical home tools.</small></button>
+        <button class="category" data-category="Automotive"><span class="cat-icon">↗</span><strong>Automotive</strong><small>Car accessories, maintenance and DIY equipment.</small></button>
+        <button class="category" data-category="Everyday Finds"><span class="cat-icon">✧</span><strong>Everyday Finds</strong><small>Useful products that solve everyday problems.</small></button>
+      </div>
+    </section>
 
-    <div class="categories">
-      <div class="category">
-        <h3>💻 Technology</h3>
-        <p>Smart gadgets and useful tech accessories.</p>
+    <section class="section" id="discover" style="padding-top:5px">
+      <div class="section-head">
+        <div><div class="kicker">The discovery shelf</div><h2>Product research shortlist</h2><p class="sub">A preview of the product areas we're researching. These are categories and product types, not verified product offers.</p></div>
       </div>
-      <div class="category">
-        <h3>🏠 Home & Kitchen</h3>
-        <p>Practical products for everyday living.</p>
+      <div class="toolbar">
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="All">All</button>
+          <button class="chip" data-filter="Technology">Technology</button>
+          <button class="chip" data-filter="Home & Kitchen">Home & Kitchen</button>
+          <button class="chip" data-filter="Automotive">Automotive</button>
+          <button class="chip" data-filter="Everyday Finds">Everyday Finds</button>
+        </div>
+        <select class="sort" id="sortSelect" aria-label="Sort shortlist">
+          <option value="featured">Sort: Featured</option><option value="az">Name: A to Z</option>
+        </select>
       </div>
-      <div class="category">
-        <h3>🚗 Automotive</h3>
-        <p>Useful car accessories and DIY tools.</p>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="section" id="guides" style="padding-top:0">
+      <div class="section-head"><div><div class="kicker">Shop with confidence</div><h2>Smarter buying guides</h2><p class="sub">Our next step is to publish detailed, independently researched comparisons and explain what to check before purchasing.</p></div></div>
+      <div class="guide-grid">
+        <article class="guide"><small>Technology</small><h3>What to check before choosing a USB-C hub</h3><a href="#discover" data-guide="USB-C hubs">Explore this topic →</a></article>
+        <article class="guide"><small>Home & Kitchen</small><h3>How to choose useful kitchen storage products</h3><a href="#discover" data-guide="Kitchen organizers">Explore this topic →</a></article>
+        <article class="guide"><small>Automotive</small><h3>What matters when comparing portable tyre inflators</h3><a href="#discover" data-guide="Portable tyre inflators">Explore this topic →</a></article>
       </div>
-      <div class="category">
-        <h3>⭐ Best Value Finds</h3>
-        <p>Interesting products worth researching.</p>
-      </div>
-    </div>
+    </section>
+
+    <section class="section" id="about" style="padding-top:0">
+      <div class="notice"><strong>About SmartPick India</strong><br>SmartPick India is an independent product-discovery project. We aim to publish useful research, transparent comparisons and clear buying guidance. Product availability, specifications and prices can change, so always verify current details with the seller before purchasing. Affiliate links will be clearly disclosed when introduced.</div>
+    </section>
   </main>
 
-  <footer>
-    © 2026 SmartPick India. All rights reserved.
-    <p>Independent product discovery website.</p>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><h3>SmartPick India.</h3><p>Discover. Compare. Buy Smarter.<br>Useful research for more confident shopping.</p></div>
+        <div><h3>Explore</h3><a href="#categories">Categories</a><a href="#discover">Product shortlist</a><a href="#guides">Buying guides</a></div>
+        <div><h3>Transparency</h3><a href="#about">About SmartPick</a><a href="#disclosure">Affiliate disclosure</a><a href="#about">Product information notice</a></div>
+      </div>
+      <div class="copyright" id="disclosure">© <span id="year"></span> SmartPick India. All rights reserved. <br>As of this preview, no affiliate product links are active. When affiliate links are added, this page will identify them clearly.</div>
+    </div>
   </footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const items = [
+      {name:"USB-C hubs",category:"Technology",icon:"▦",desc:"Compare port selection, display support, power delivery and compatibility."},
+      {name:"Adjustable laptop stands",category:"Technology",icon:"▱",desc:"Research stability, height adjustment, portability and build material."},
+      {name:"Wireless keyboards and mice",category:"Technology",icon:"⌨",desc:"Compare connection type, layout, battery life and device compatibility."},
+      {name:"Wi-Fi range extenders",category:"Technology",icon:"◉",desc:"Check router compatibility, coverage claims, Wi-Fi standards and setup."},
+      {name:"Kitchen organizers",category:"Home & Kitchen",icon:"▤",desc:"Explore dimensions, material, capacity and cleaning requirements."},
+      {name:"Rechargeable lights",category:"Home & Kitchen",icon:"☼",desc:"Compare brightness, battery runtime, charging and mounting options."},
+      {name:"Handheld cleaning tools",category:"Home & Kitchen",icon:"✧",desc:"Check intended use, power source, accessories and maintenance."},
+      {name:"Portable tyre inflators",category:"Automotive",icon:"◉",desc:"Compare pressure range, power source, hose length and duty cycle."},
+      {name:"Car phone mounts",category:"Automotive",icon:"▣",desc:"Look at mounting method, adjustability and phone-size compatibility."},
+      {name:"Vehicle emergency kits",category:"Automotive",icon:"✚",desc:"Review kit contents, quality, storage and suitability for your vehicle."},
+      {name:"Rechargeable screwdrivers",category:"Everyday Finds",icon:"⚒",desc:"Compare torque settings, battery, bit set and intended tasks."},
+      {name:"Cable management kits",category:"Everyday Finds",icon:"⌁",desc:"Explore clips, sleeves, adhesive quality and desk compatibility."}
+    ];
+    let activeCategory = "All";
+    let query = "";
+    const grid = document.getElementById("productGrid");
+    const toast = document.getElementById("toast");
+
+    function render(){
+      let list = items.filter(item => (activeCategory === "All" || item.category === activeCategory) && (item.name+" "+item.category+" "+item.desc).toLowerCase().includes(query));
+      if(document.getElementById("sortSelect").value === "az") list.sort((a,b)=>a.name.localeCompare(b.name));
+      grid.innerHTML = "";
+      if(!list.length){grid.innerHTML='<div class="empty">No matching topics yet. Try another search or category.</div>';return;}
+      list.forEach(item=>{
+        const card = document.createElement("article");
+        card.className = "product";
+        const visual = document.createElement("div"); visual.className="product-visual"; visual.textContent=item.icon; visual.setAttribute("aria-hidden","true");
+        const body = document.createElement("div"); body.className="product-body";
+        const meta = document.createElement("div"); meta.className="product-meta";
+        const pill = document.createElement("span"); pill.className="pill"; pill.textContent=item.category;
+        const status = document.createElement("span"); status.className="region"; status.textContent="Research topic";
+        meta.append(pill,status);
+        const title = document.createElement("h3"); title.textContent=item.name;
+        const desc = document.createElement("p"); desc.textContent=item.desc;
+        const foot = document.createElement("div"); foot.className="product-foot";
+        const note = document.createElement("span"); note.textContent="No price or rating claimed";
+        const btn = document.createElement("button"); btn.className="text-button"; btn.textContent="Research planned →";
+        btn.addEventListener("click",()=>showToast(item.name+" will be added to our researched product catalogue."));
+        foot.append(note,btn); body.append(meta,title,desc,foot); card.append(visual,body); grid.append(card);
+      });
+    }
+    function showToast(message){toast.textContent=message;toast.style.display="block";window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.style.display="none",2600);}
+    document.getElementById("filters").addEventListener("click",event=>{
+      const button=event.target.closest("button[data-filter]"); if(!button)return;
+      activeCategory=button.dataset.filter;
+      document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el===button));
+      document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el.dataset.category===activeCategory));
+      render();
+    });
+    document.getElementById("categoryGrid").addEventListener("click",event=>{
+      const button=event.target.closest("button[data-category]");if(!button)return;
+      activeCategory=button.dataset.category;
+      document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el.dataset.filter===activeCategory));
+      document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el===button));
+      render();document.getElementById("discover").scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("searchForm").addEventListener("submit",event=>{
+      event.preventDefault();query=document.getElementById("searchInput").value.trim().toLowerCase();
+      activeCategory="All";document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));
+      document.querySelector('.chip[data-filter="All"]').classList.add("active");render();
+      document.getElementById("discover").scrollIntoView({behavior:"smooth"});
+    });
+    document.getElementById("searchInput").addEventListener("input",event=>{
+      query=event.target.value.trim().toLowerCase();activeCategory="All";
+      document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));
+      document.querySelector('.chip[data-filter="All"]').classList.add("active");render();
+    });
+    document.getElementById("sortSelect").addEventListener("change",render);
+    document.getElementById("market").addEventListener("change",event=>{
+      const labels={IN:"India",US:"United States",UK:"United Kingdom",CA:"Canada",AU:"Australia"};
+      document.getElementById("marketNote").textContent="Exploring product research for "+labels[event.target.value]+" shoppers. Marketplace availability varies.";
+    });
+    document.querySelectorAll("[data-guide]").forEach(link=>link.addEventListener("click",()=>showToast("Buying guide planned: "+link.dataset.guide)));
+    document.getElementById("year").textContent=new Date().getFullYear();
+    render();
+  </script>
 </body>
 </html>
