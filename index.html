@@ -202,6 +202,7 @@
     const toast = document.getElementById("toast");
     function showToast(message){toast.textContent=message;toast.style.display="block";window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.style.display="none",2600);}
     function safeImageUrl(value){const raw=String(value||"").trim();if(/^\/media\/generated\/\d+\.png$/.test(raw))return raw;try{const u=new URL(raw);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+    function safeHttps(value){try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"";}catch{return "";}}
     function visualCategory(category){
       const value=String(category||"").toLowerCase();
       if(value.includes("technology")||value.includes("tech"))return "tech";
