@@ -107,6 +107,35 @@ export default {
           return json({categories:r.results||[]});
         }
         if(path==="/api/admin/products"&&request.method==="GET")return json({products:await getAdminProducts(env.DB)});
+        if(path==="/api/admin/products/import"&&request.method==="POST") {
+          if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
+          let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400)}
+          const items=Array.isArray(body)?body:body.products;
+          if(!Array.isArray(items)||!items.length)return json({error:"Provide a JSON object with a non-empty products array."},400);
+          if(items.length>20)return json({error:"Import up to 20 products per file."},400);
+          const categoryRows=await env.DB.prepare("SELECT id,slug FROM categories WHERE is_active=1").all();
+          const categoryMap=new Map((categoryRows.results||[]).map(x=>[x.slug,x.id]));
+          const results=[];
+          for(let index=0;index<items.length;index++){
+            const item=items[index]||{};
+            const categoryId=Number(item.category_id)||categoryMap.get(text(item.category_slug,100));
+            if(!categoryId){results.push({index:index+1,title:text(item.title,160),status:"error",message:"Unknown category_slug."});continue;}
+            const checked=validate({...item,category_id:categoryId,publication_status:PUBLICATION.has(item.publication_status)?item.publication_status:"draft"});
+            if(checked.error){results.push({index:index+1,title:text(item.title,160),status:"error",message:checked.error});continue;}
+            const p=checked.value;
+            const duplicate=await env.DB.prepare("SELECT id FROM products WHERE slug=?").bind(p.slug).first();
+            if(duplicate){results.push({index:index+1,title:p.title,status:"skipped",message:"Slug already exists."});continue;}
+            const cat=await env.DB.prepare("SELECT id FROM categories WHERE id=? AND is_active=1").bind(p.category_id).first();
+            if(!cat){results.push({index:index+1,title:p.title,status:"error",message:"Category not found."});continue;}
+            try{
+              const inserted=await env.DB.prepare("INSERT INTO products (title,slug,category_id,short_description,description,image_url,product_type,research_status,publication_status,is_featured,tags,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)").bind(p.title,p.slug,p.category_id,p.short_description,p.description,p.image_url,p.product_type,p.research_status,p.publication_status,p.is_featured,p.tags).run();
+              const id=inserted.meta.last_row_id;
+              await replaceLinks(env.DB,id,p.marketplaces);
+              results.push({index:index+1,id,title:p.title,status:"imported"});
+            }catch(error){results.push({index:index+1,title:p.title,status:"error",message:"Could not save product; check slug uniqueness and marketplace data."});}
+          }
+          return json({ok:true,results,imported:results.filter(x=>x.status==="imported").length,skipped:results.filter(x=>x.status==="skipped").length,errors:results.filter(x=>x.status==="error").length});
+        }
         const generateMatch=path.match(/^\/api\/admin\/products\/(\d+)\/generate-image$/);
         if(generateMatch&&request.method==="POST") {
           if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
