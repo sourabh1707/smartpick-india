@@ -114,7 +114,14 @@ export default {
           const id=Number(generateMatch[1]);
           const product=await env.DB.prepare("SELECT p.id,p.title,p.short_description,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?").bind(id).first();
           if(!product)return json({error:"Product not found."},404);
-          const prompt="Create a polished photorealistic editorial concept illustration for a product-discovery website. Subject: "+String(product.title).slice(0,140)+". Category: "+String(product.category_name||"everyday product")+". Context: "+String(product.short_description||"").slice(0,220)+". Show one attractive generic product concept on a clean premium studio background, centered composition, soft natural lighting, realistic materials, no text, no logos, no brand marks, no watermark, no packaging claims. This is illustrative artwork only and must not pretend to be an exact manufacturer product photo.";
+          const title=String(product.title||"product").slice(0,140);
+          const category=String(product.category_name||"everyday product");
+          const description=String(product.short_description||"").slice(0,220);
+          const lampLike=/lamp|light|lighting|desk light/i.test(title+" "+description);
+          const productSpecific=lampLike
+            ? "The main subject must unmistakably be a single modern LED desk lamp: a slim adjustable lamp arm or stem with a clearly visible horizontal LED light bar/head, a stable weighted desk base, realistic joints and a power control. Show the complete lamp, not a ceiling light, floor lamp, table ornament or abstract sculpture."
+            : "The main subject must unmistakably be the product type named in the title. Show one complete, plausible product, with its key form and components clearly visible. Do not substitute a different product from the same broad category.";
+          const prompt="Create a clean, high-quality photorealistic concept illustration for a product-discovery website. Product name: "+title+". Category: "+category+". Product description: "+description+". "+productSpecific+" Use a front three-quarter product view, centered composition, soft studio lighting, simple pale neutral background, realistic proportions and materials. Keep the product large and clearly recognizable. No text, no logos, no brand marks, no watermark, no packaging claims, no unrelated props. This is AI-generated illustrative artwork inspired by the product description, not an exact manufacturer photograph.";
           try {
             const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt});
             if(!result||!result.image)throw new Error("The image model returned no image.");
