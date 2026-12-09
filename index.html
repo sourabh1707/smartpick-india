@@ -228,7 +228,18 @@
         const foot=document.createElement("div");foot.className="product-foot";
         const market=(item.marketplaces||[]).find(x=>x.marketplace_code===document.getElementById("market").value&&safeHttps(x.affiliate_url));
         const price=document.createElement("span");price.textContent=market&&market.displayed_price?(market.currency_code==="INR"?"₹":"")+market.displayed_price:"Check current price";
-        if(market){const buy=document.createElement("a");buy.className="primary";buy.textContent="View on Amazon";buy.href=safeHttps(market.affiliate_url);buy.target="_blank";buy.rel="sponsored nofollow noopener";buy.style.cssText="display:inline-block;padding:9px 12px;font-size:12px";foot.append(price,buy);}
+        const guideByAsin={
+          "B0D2R2MXXJ":"/guides/samsung-25w-usb-c-charger/",
+          "B0FMDL81GS":"/guides/oneplus-nord-buds-3r/",
+          "B0DCNZGW36":"/guides/xiaomi-power-bank-4i/"
+        };
+        const productUrl=String(market&&market.product_url||"");
+        const asinMatch=productUrl.match(/\\/dp\\/([A-Z0-9]{10})/i);
+        const guideUrl=asinMatch?guideByAsin[asinMatch[1].toUpperCase()]:null;
+        const actions=document.createElement("div");
+        actions.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end";
+        if(guideUrl){const analysis=document.createElement("a");analysis.className="text-button";analysis.textContent="Read our analysis";analysis.href=guideUrl;analysis.setAttribute("aria-label","Read our buying guide for "+String(item.title||"this product"));actions.append(analysis);}
+        if(market){const buy=document.createElement("a");buy.className="primary";buy.textContent="View on Amazon";buy.href=safeHttps(market.affiliate_url);buy.target="_blank";buy.rel="sponsored nofollow noopener";buy.style.cssText="display:inline-block;padding:9px 12px;font-size:12px";actions.append(buy);foot.append(price,actions);}
         else{const unavailable=document.createElement("span");unavailable.textContent="Link not available for this marketplace";foot.append(price,unavailable);}
         body.append(meta,title,desc,foot);card.append(visual,body);grid.append(card);
       });
