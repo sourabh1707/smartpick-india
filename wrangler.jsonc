@@ -6,6 +6,10 @@
   "observability": {
     "enabled": true
   },
+  "ai": { "binding": "AI" },
+  "r2_buckets": [
+    { "binding": "GENERATED_IMAGES", "bucket_name": "smartpick-generated-images" }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
