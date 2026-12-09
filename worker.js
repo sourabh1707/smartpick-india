@@ -76,6 +76,13 @@ async function replaceLinks(DB,id,links) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url), path=url.pathname;
+    const generatedMatch=path.match(/^\/media\/generated\/(\d+)\.png$/);
+    if(generatedMatch && request.method==="GET") {
+      if(!env.GENERATED_IMAGES)return new Response("Image storage is not configured.",{status:503});
+      const object=await env.GENERATED_IMAGES.get("products/"+generatedMatch[1]+".png");
+      if(!object)return new Response("Generated image not found.",{status:404});
+      return new Response(object.body,{headers:{"content-type":"image/png","cache-control":"public, max-age=31536000, immutable","x-content-type-options":"nosniff"}});
+    }
     if(path.startsWith("/api/")) {
       if(path==="/api/health" && request.method==="GET") {
         try { await env.DB.prepare("SELECT 1 AS ok").first(); return json({ok:true,service:"smartpick-api",database:"connected",adminConfigured:Boolean(env.ADMIN_PASSWORD&&env.SESSION_SECRET)}); }
@@ -100,6 +107,24 @@ export default {
           return json({categories:r.results||[]});
         }
         if(path==="/api/admin/products"&&request.method==="GET")return json({products:await getAdminProducts(env.DB)});
+        const generateMatch=path.match(/^\/api\/admin\/products\/(\d+)\/generate-image$/);
+        if(generateMatch&&request.method==="POST") {
+          if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
+          if(!env.AI||!env.GENERATED_IMAGES)return json({error:"AI image generation is not configured yet. Enable the AI and R2 bindings in Cloudflare, then retry."},503);
+          const id=Number(generateMatch[1]);
+          const product=await env.DB.prepare("SELECT p.id,p.title,p.short_description,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?").bind(id).first();
+          if(!product)return json({error:"Product not found."},404);
+          const prompt="Create a polished photorealistic editorial concept illustration for a product-discovery website. Subject: "+String(product.title).slice(0,140)+". Category: "+String(product.category_name||"everyday product")+". Context: "+String(product.short_description||"").slice(0,220)+". Show one attractive generic product concept on a clean premium studio background, centered composition, soft natural lighting, realistic materials, no text, no logos, no brand marks, no watermark, no packaging claims. This is illustrative artwork only and must not pretend to be an exact manufacturer product photo.";
+          try {
+            const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt});
+            if(!result||!result.image)throw new Error("The image model returned no image.");
+            const binary=atob(result.image),bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+            await env.GENERATED_IMAGES.put("products/"+id+".png",bytes,{httpMetadata:{contentType:"image/png",cacheControl:"public, max-age=31536000, immutable"}});
+            const imageUrl="/media/generated/"+id+".png";
+            await env.DB.prepare("UPDATE products SET image_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(imageUrl,id).run();
+            return json({ok:true,id,image_url:imageUrl});
+          } catch(error) { return json({error:"Image generation failed: "+text(error&&error.message,240)},502); }
+        }
         if(path==="/api/admin/products"&&request.method==="POST") {
           if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
           let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400)}
