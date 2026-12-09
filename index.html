@@ -143,7 +143,7 @@
 
     <section class="section" id="discover" style="padding-top:5px">
       <div class="section-head">
-        <div><div class="kicker">The discovery shelf</div><h2>Product research shortlist</h2><p class="sub">A preview of the product areas we're researching. These are categories and product types, not verified product offers.</p></div>
+        <div><div class="kicker">The discovery shelf</div><h2>Product research shortlist</h2><p class="sub">Published product recommendations from the SmartPick India catalogue. Check seller pages for current details.</p></div>
       </div>
       <div class="toolbar">
         <div class="filters" id="filters">
@@ -170,7 +170,7 @@
     </section>
 
     <section class="section" id="about" style="padding-top:0">
-      <div class="notice"><strong>About SmartPick India</strong><br>SmartPick India is an independent product-discovery project. We aim to publish useful research, transparent comparisons and clear buying guidance. Product availability, specifications and prices can change, so always verify current details with the seller before purchasing. Affiliate links will be clearly disclosed when introduced.</div>
+      <div class="notice"><strong>About SmartPick India</strong><br>SmartPick India is an independent product-discovery project. We aim to publish useful research, transparent comparisons and clear buying guidance. Product availability, specifications and prices can change, so always verify current details with the seller before purchasing. As an Amazon Associate I earn from qualifying purchases. We may earn commissions from qualifying purchases made through clearly identified affiliate links, at no additional cost to you.</div>
     </section>
   </main>
 
@@ -181,88 +181,57 @@
         <div><h3>Explore</h3><a href="#categories">Categories</a><a href="#discover">Product shortlist</a><a href="#guides">Buying guides</a></div>
         <div><h3>Transparency</h3><a href="#about">About SmartPick</a><a href="#disclosure">Affiliate disclosure</a><a href="#about">Product information notice</a></div>
       </div>
-      <div class="copyright" id="disclosure">© <span id="year"></span> SmartPick India. All rights reserved. <br>As of this preview, no affiliate product links are active. When affiliate links are added, this page will identify them clearly.</div>
+      <div class="copyright" id="disclosure">© <span id="year"></span> SmartPick India. All rights reserved. <br>As an Amazon Associate I earn from qualifying purchases. Product prices and availability may change; please verify details on Amazon before purchasing.</div>
     </div>
   </footer>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const items = [
-      {name:"USB-C hubs",category:"Technology",icon:"▦",desc:"Compare port selection, display support, power delivery and compatibility."},
-      {name:"Adjustable laptop stands",category:"Technology",icon:"▱",desc:"Research stability, height adjustment, portability and build material."},
-      {name:"Wireless keyboards and mice",category:"Technology",icon:"⌨",desc:"Compare connection type, layout, battery life and device compatibility."},
-      {name:"Wi-Fi range extenders",category:"Technology",icon:"◉",desc:"Check router compatibility, coverage claims, Wi-Fi standards and setup."},
-      {name:"Kitchen organizers",category:"Home & Kitchen",icon:"▤",desc:"Explore dimensions, material, capacity and cleaning requirements."},
-      {name:"Rechargeable lights",category:"Home & Kitchen",icon:"☼",desc:"Compare brightness, battery runtime, charging and mounting options."},
-      {name:"Handheld cleaning tools",category:"Home & Kitchen",icon:"✧",desc:"Check intended use, power source, accessories and maintenance."},
-      {name:"Portable tyre inflators",category:"Automotive",icon:"◉",desc:"Compare pressure range, power source, hose length and duty cycle."},
-      {name:"Car phone mounts",category:"Automotive",icon:"▣",desc:"Look at mounting method, adjustability and phone-size compatibility."},
-      {name:"Vehicle emergency kits",category:"Automotive",icon:"✚",desc:"Review kit contents, quality, storage and suitability for your vehicle."},
-      {name:"Rechargeable screwdrivers",category:"Everyday Finds",icon:"⚒",desc:"Compare torque settings, battery, bit set and intended tasks."},
-      {name:"Cable management kits",category:"Everyday Finds",icon:"⌁",desc:"Explore clips, sleeves, adhesive quality and desk compatibility."}
-    ];
+    let products = [];
     let activeCategory = "All";
     let query = "";
     const grid = document.getElementById("productGrid");
     const toast = document.getElementById("toast");
-
+    function showToast(message){toast.textContent=message;toast.style.display="block";window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.style.display="none",2600);}
+    function safeHttps(value){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
     function render(){
-      let list = items.filter(item => (activeCategory === "All" || item.category === activeCategory) && (item.name+" "+item.category+" "+item.desc).toLowerCase().includes(query));
-      if(document.getElementById("sortSelect").value === "az") list.sort((a,b)=>a.name.localeCompare(b.name));
-      grid.innerHTML = "";
-      if(!list.length){grid.innerHTML='<div class="empty">No matching topics yet. Try another search or category.</div>';return;}
+      let list=products.filter(item=>(activeCategory==="All"||item.category===activeCategory)&&(String(item.title||"")+" "+String(item.category||"")+" "+String(item.short_description||"")+" "+(Array.isArray(item.tags)?item.tags.join(" "):"")).toLowerCase().includes(query));
+      if(document.getElementById("sortSelect").value==="az")list.sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
+      grid.innerHTML="";
+      if(!list.length){grid.innerHTML='<div class="empty">No published products found in this category yet. Please check back soon.</div>';return;}
       list.forEach(item=>{
-        const card = document.createElement("article");
-        card.className = "product";
-        const visual = document.createElement("div"); visual.className="product-visual"; visual.textContent=item.icon; visual.setAttribute("aria-hidden","true");
-        const body = document.createElement("div"); body.className="product-body";
-        const meta = document.createElement("div"); meta.className="product-meta";
-        const pill = document.createElement("span"); pill.className="pill"; pill.textContent=item.category;
-        const status = document.createElement("span"); status.className="region"; status.textContent="Research topic";
-        meta.append(pill,status);
-        const title = document.createElement("h3"); title.textContent=item.name;
-        const desc = document.createElement("p"); desc.textContent=item.desc;
-        const foot = document.createElement("div"); foot.className="product-foot";
-        const note = document.createElement("span"); note.textContent="No price or rating claimed";
-        const btn = document.createElement("button"); btn.className="text-button"; btn.textContent="Research planned →";
-        btn.addEventListener("click",()=>showToast(item.name+" will be added to our researched product catalogue."));
-        foot.append(note,btn); body.append(meta,title,desc,foot); card.append(visual,body); grid.append(card);
+        const card=document.createElement("article");card.className="product";
+        const visual=document.createElement("div");visual.className="product-visual";
+        const imageUrl=safeHttps(item.image_url);
+        if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=String(item.title||"Product image");img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:contain;padding:12px";img.onerror=()=>{visual.textContent="✦";};visual.append(img);}else{visual.textContent="✦";}
+        const body=document.createElement("div");body.className="product-body";
+        const meta=document.createElement("div");meta.className="product-meta";
+        const pill=document.createElement("span");pill.className="pill";pill.textContent=item.category||"Product";
+        const region=document.createElement("span");region.className="region";region.textContent=item.is_featured?"Featured pick":"SmartPick selection";meta.append(pill,region);
+        const title=document.createElement("h3");title.textContent=item.title||"Product";
+        const desc=document.createElement("p");desc.textContent=item.short_description||"See the product listing for current specifications and availability.";
+        const foot=document.createElement("div");foot.className="product-foot";
+        const market=(item.marketplaces||[]).find(x=>x.marketplace_code===document.getElementById("market").value&&safeHttps(x.affiliate_url));
+        const price=document.createElement("span");price.textContent=market&&market.displayed_price?(market.currency_code==="INR"?"₹":"")+market.displayed_price:"Check current price";
+        if(market){const buy=document.createElement("a");buy.className="primary";buy.textContent="View on Amazon";buy.href=safeHttps(market.affiliate_url);buy.target="_blank";buy.rel="sponsored nofollow noopener";buy.style.cssText="display:inline-block;padding:9px 12px;font-size:12px";foot.append(price,buy);}
+        else{const unavailable=document.createElement("span");unavailable.textContent="Link not available for this marketplace";foot.append(price,unavailable);}
+        body.append(meta,title,desc,foot);card.append(visual,body);grid.append(card);
       });
     }
-    function showToast(message){toast.textContent=message;toast.style.display="block";window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(()=>toast.style.display="none",2600);}
-    document.getElementById("filters").addEventListener("click",event=>{
-      const button=event.target.closest("button[data-filter]"); if(!button)return;
-      activeCategory=button.dataset.filter;
-      document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el===button));
-      document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el.dataset.category===activeCategory));
-      render();
-    });
-    document.getElementById("categoryGrid").addEventListener("click",event=>{
-      const button=event.target.closest("button[data-category]");if(!button)return;
-      activeCategory=button.dataset.category;
-      document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el.dataset.filter===activeCategory));
-      document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el===button));
-      render();document.getElementById("discover").scrollIntoView({behavior:"smooth"});
-    });
-    document.getElementById("searchForm").addEventListener("submit",event=>{
-      event.preventDefault();query=document.getElementById("searchInput").value.trim().toLowerCase();
-      activeCategory="All";document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));
-      document.querySelector('.chip[data-filter="All"]').classList.add("active");render();
-      document.getElementById("discover").scrollIntoView({behavior:"smooth"});
-    });
-    document.getElementById("searchInput").addEventListener("input",event=>{
-      query=event.target.value.trim().toLowerCase();activeCategory="All";
-      document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));
-      document.querySelector('.chip[data-filter="All"]').classList.add("active");render();
-    });
+    async function loadProducts(){
+      grid.innerHTML='<div class="empty">Loading published products…</div>';
+      try{const response=await fetch("/api/products",{headers:{"accept":"application/json"},cache:"no-store"});if(!response.ok)throw new Error("Product API returned "+response.status);const data=await response.json();products=Array.isArray(data.products)?data.products:[];render();}
+      catch(error){console.error("SmartPick product loading failed:",error);grid.innerHTML='<div class="empty">We could not load products right now. Please refresh the page in a moment.</div>';}
+    }
+    document.getElementById("filters").addEventListener("click",event=>{const button=event.target.closest("button[data-filter]");if(!button)return;activeCategory=button.dataset.filter;document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el===button));document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el.dataset.category===activeCategory));render();});
+    document.getElementById("categoryGrid").addEventListener("click",event=>{const button=event.target.closest("button[data-category]");if(!button)return;activeCategory=button.dataset.category;document.querySelectorAll(".chip").forEach(el=>el.classList.toggle("active",el.dataset.filter===activeCategory));document.querySelectorAll(".category").forEach(el=>el.classList.toggle("active",el===button));render();document.getElementById("discover").scrollIntoView({behavior:"smooth"});});
+    document.getElementById("searchForm").addEventListener("submit",event=>{event.preventDefault();query=document.getElementById("searchInput").value.trim().toLowerCase();activeCategory="All";document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));document.querySelector('.chip[data-filter="All"]').classList.add("active");render();document.getElementById("discover").scrollIntoView({behavior:"smooth"});});
+    document.getElementById("searchInput").addEventListener("input",event=>{query=event.target.value.trim().toLowerCase();activeCategory="All";document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));document.querySelector('.chip[data-filter="All"]').classList.add("active");render();});
     document.getElementById("sortSelect").addEventListener("change",render);
-    document.getElementById("market").addEventListener("change",event=>{
-      const labels={IN:"India",US:"United States",UK:"United Kingdom",CA:"Canada",AU:"Australia"};
-      document.getElementById("marketNote").textContent="Exploring product research for "+labels[event.target.value]+" shoppers. Marketplace availability varies.";
-    });
+    document.getElementById("market").addEventListener("change",event=>{const labels={IN:"India",US:"United States",UK:"United Kingdom",CA:"Canada",AU:"Australia"};document.getElementById("marketNote").textContent="Exploring products for "+labels[event.target.value]+" shoppers. Marketplace availability varies.";render();});
     document.querySelectorAll("[data-guide]").forEach(link=>link.addEventListener("click",()=>showToast("Buying guide planned: "+link.dataset.guide)));
     document.getElementById("year").textContent=new Date().getFullYear();
-    render();
+    loadProducts();
   </script>
 </body>
 </html>
