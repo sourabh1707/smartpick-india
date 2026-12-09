@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="SmartPick India helps you research useful technology, home, kitchen and automotive products before you buy.">
   <meta property="og:title" content="SmartPick India — Discover. Compare. Buy Smarter.">
-  <meta property="og:description" content="Practical product research and smarter buying guides for India and international shoppers.">
+  <meta property="og:description" content="Discover useful products, explore categories and compare key details before you buy.">
   <title>SmartPick India | Discover. Compare. Buy Smarter.</title>
   <style>
     :root{--ink:#172033;--muted:#65738a;--navy:#101827;--blue:#2563eb;--cyan:#dff4f2;--paper:#f5f7fb;--line:#e5eaf1;--white:#fff;--radius:20px;--shadow:0 14px 40px rgba(19,35,59,.08)}
@@ -105,7 +105,7 @@
     <div class="wrap nav">
       <a class="brand" href="#" aria-label="SmartPick India home">SmartPick <span>India.</span></a>
       <nav class="navlinks" aria-label="Main navigation">
-        <a href="#categories">Categories</a><a href="#discover">Discover</a><a href="#guides">Buying guides</a><a href="#about">About</a>
+        <a href="#categories">Categories</a><a href="#discover">Discover products</a><a href="#about">About</a>
       </nav>
       <div class="navtools">
         <label for="market" style="font-size:11px;color:#aebdd0">Market</label>
@@ -121,7 +121,7 @@
       <div>
         <span class="eyebrow">✦ Smarter choices start here</span>
         <h1>Discover products<br>worth knowing.</h1>
-        <p>Practical product research, clear comparisons and useful buying guides to help you make a more confident choice.</p>
+        <p>Explore useful products, compare key features and find practical picks for everyday life.</p>
         <form class="searchbar" id="searchForm">
           <input id="searchInput" type="search" placeholder="Search gadgets, home essentials, car accessories..." aria-label="Search product categories">
           <button class="primary" type="submit">Search</button>
@@ -168,17 +168,8 @@
       <div class="product-grid" id="productGrid" aria-live="polite"></div>
     </section>
 
-    <section class="section" id="guides" style="padding-top:0">
-      <div class="section-head"><div><div class="kicker">Shop with confidence</div><h2>Smarter buying guides</h2><p class="sub">Our next step is to publish detailed, independently researched comparisons and explain what to check before purchasing.</p></div></div>
-      <div class="guide-grid">
-        <article class="guide"><small>Technology</small><h3>What to check before choosing a USB-C hub</h3><a href="#discover" data-guide="USB-C hubs">Explore this topic →</a></article>
-        <article class="guide"><small>Home & Kitchen</small><h3>How to choose useful kitchen storage products</h3><a href="#discover" data-guide="Kitchen organizers">Explore this topic →</a></article>
-        <article class="guide"><small>Automotive</small><h3>What matters when comparing portable tyre inflators</h3><a href="#discover" data-guide="Portable tyre inflators">Explore this topic →</a></article>
-      </div>
-    </section>
-
-    <section class="section" id="about" style="padding-top:0">
-      <div class="notice"><strong>About SmartPick India</strong><br>SmartPick India is an independent product-discovery project. We aim to publish useful research, transparent comparisons and clear buying guidance. Product availability, specifications and prices can change, so always verify current details with the seller before purchasing. As an Amazon Associate I earn from qualifying purchases. We may earn commissions from qualifying purchases made through clearly identified affiliate links, at no additional cost to you.</div>
+    <section class="section" id="about" style="padding-top:18px;padding-bottom:36px">
+      <div class="notice"><strong>About SmartPick India</strong><br>We help shoppers discover useful products and review key details before buying. Product specifications, prices and availability can change, so confirm current information on the seller's page. <strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. We may also earn commissions from qualifying purchases through clearly identified affiliate links, at no additional cost to you.</div>
     </section>
   </main>
 
@@ -186,7 +177,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div><h3>SmartPick India.</h3><p>Discover. Compare. Buy Smarter.<br>Useful research for more confident shopping.</p></div>
-        <div><h3>Explore</h3><a href="#categories">Categories</a><a href="#discover">Product shortlist</a><a href="#guides">Buying guides</a></div>
+        <div><h3>Explore</h3><a href="#categories">Categories</a><a href="#discover">Discover products</a></div>
         <div><h3>Transparency</h3><a href="#about">About SmartPick</a><a href="#disclosure">Affiliate disclosure</a><a href="#about">Product information notice</a></div>
       </div>
       <div class="copyright" id="disclosure">© <span id="year"></span> SmartPick India. All rights reserved. <br>As an Amazon Associate I earn from qualifying purchases. Product prices and availability may change; please verify details on Amazon before purchasing.</div>
@@ -261,7 +252,6 @@
     document.getElementById("searchInput").addEventListener("input",event=>{query=event.target.value.trim().toLowerCase();activeCategory="All";document.querySelectorAll(".chip,.category").forEach(el=>el.classList.remove("active"));document.querySelector('.chip[data-filter="All"]').classList.add("active");render();});
     document.getElementById("sortSelect").addEventListener("change",render);
     document.getElementById("market").addEventListener("change",event=>{const labels={IN:"India",US:"United States",UK:"United Kingdom",CA:"Canada",AU:"Australia"};document.getElementById("marketNote").textContent="Exploring products for "+labels[event.target.value]+" shoppers. Marketplace availability varies.";render();});
-    document.querySelectorAll("[data-guide]").forEach(link=>link.addEventListener("click",()=>showToast("Buying guide planned: "+link.dataset.guide)));
     document.getElementById("year").textContent=new Date().getFullYear();
     loadProducts();
   </script>
