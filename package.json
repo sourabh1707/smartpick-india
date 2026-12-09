@@ -1,0 +1,8 @@
+{
+  "name": "smartpick-india",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node -e \"console.log('SmartPick India: static site ready for Wrangler deployment')\""
+  }
+}
