@@ -84,10 +84,12 @@ export default {
       return new Response(object.body,{headers:{"content-type":"image/png","cache-control":"public, max-age=31536000, immutable","x-content-type-options":"nosniff"}});
     }
     if(path==="/sitemap.xml" && (request.method==="GET"||request.method==="HEAD")) {
-      // Until individual product URLs exist, expose only the real, indexable homepage.
+      // Public homepage and editorial product buying guides.
+      const base="https://smartpick-india.sourabhholikar.workers.dev";
+      const paths=["/","/guides/samsung-25w-usb-c-charger/","/guides/oneplus-nord-buds-3r/","/guides/xiaomi-power-bank-4i/"];
       const xml='<?xml version="1.0" encoding="UTF-8"?>'
         +'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        +'<url><loc>https://smartpick-india.sourabhholikar.workers.dev/</loc></url>'
+        +paths.map(path=>'<url><loc>'+base+path+'</loc></url>').join("")
         +'</urlset>';
       return new Response(request.method==="HEAD"?null:xml,{headers:{
         "content-type":"application/xml; charset=utf-8",
