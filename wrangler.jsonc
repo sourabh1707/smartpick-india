@@ -23,3 +23,4 @@
     }
   ]
 }
+// Trigger a fresh Cloudflare production build after binding setup.
