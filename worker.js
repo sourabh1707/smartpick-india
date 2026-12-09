@@ -148,31 +148,6 @@ export default {
           }
           return json({ok:true,results,imported:results.filter(x=>x.status==="imported").length,skipped:results.filter(x=>x.status==="skipped").length,errors:results.filter(x=>x.status==="error").length});
         }
-        const generateMatch=path.match(/^\/api\/admin\/products\/(\d+)\/generate-image$/);
-        if(generateMatch&&request.method==="POST") {
-          if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
-          if(!env.AI||!env.GENERATED_IMAGES)return json({error:"AI image generation is not configured yet. Enable the AI and R2 bindings in Cloudflare, then retry."},503);
-          const id=Number(generateMatch[1]);
-          const product=await env.DB.prepare("SELECT p.id,p.title,p.short_description,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?").bind(id).first();
-          if(!product)return json({error:"Product not found."},404);
-          const title=String(product.title||"product").slice(0,140);
-          const category=String(product.category_name||"everyday product");
-          const description=String(product.short_description||"").slice(0,220);
-          const lampLike=/lamp|light|lighting|desk light/i.test(title+" "+description);
-          const productSpecific=lampLike
-            ? "The main subject must unmistakably be a single modern LED desk lamp: a slim adjustable lamp arm or stem with a clearly visible horizontal LED light bar/head, a stable weighted desk base, realistic joints and a power control. Show the complete lamp, not a ceiling light, floor lamp, table ornament or abstract sculpture."
-            : "The main subject must unmistakably be the product type named in the title. Show one complete, plausible product, with its key form and components clearly visible. Do not substitute a different product from the same broad category.";
-          const prompt="Create a clean, high-quality photorealistic concept illustration for a product-discovery website. Product name: "+title+". Category: "+category+". Product description: "+description+". "+productSpecific+" Use a front three-quarter product view, centered composition, soft studio lighting, simple pale neutral background, realistic proportions and materials. Keep the product large and clearly recognizable. No text, no logos, no brand marks, no watermark, no packaging claims, no unrelated props. This is AI-generated illustrative artwork inspired by the product description, not an exact manufacturer photograph.";
-          try {
-            const result=await env.AI.run("@cf/black-forest-labs/flux-1-schnell",{prompt});
-            if(!result||!result.image)throw new Error("The image model returned no image.");
-            const binary=atob(result.image),bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-            await env.GENERATED_IMAGES.put("products/"+id+".png",bytes,{httpMetadata:{contentType:"image/png",cacheControl:"public, max-age=31536000, immutable"}});
-            const imageUrl="/media/generated/"+id+".png";
-            await env.DB.prepare("UPDATE products SET image_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(imageUrl,id).run();
-            return json({ok:true,id,image_url:imageUrl});
-          } catch(error) { return json({error:"Image generation failed: "+text(error&&error.message,240)},502); }
-        }
         if(path==="/api/admin/products"&&request.method==="POST") {
           if(!sameOrigin(request,url))return json({error:"Invalid request origin."},403);
           let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400)}
