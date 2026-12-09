@@ -5,3 +5,4 @@ wrangler.jsonc
 worker.js
 migrations/
 README.md
+package.json
